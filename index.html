@@ -88,6 +88,8 @@ for (let i = 0; i < particleCount; i++) {
 }
 
 camera.position.z = 5;
+// initialize before animate loop to avoid TDZ
+let warpActive = false, warpEnd = 0;
 
 // Animation
 function animate() {
@@ -113,7 +115,6 @@ animate();
 
 // Interface interactions
 const message = document.getElementById('message');
-let warpActive = false, warpEnd = 0;
 
 document.getElementById('observe').addEventListener('click', () => {
     message.textContent = "Particles entering warp speed!";
