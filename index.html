@@ -63,6 +63,8 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
+// initialize warp state early to avoid TDZ
+var warpActive = false, warpEnd = 0;
 // Three.js setup
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
@@ -88,8 +90,6 @@ for (let i = 0; i < particleCount; i++) {
 }
 
 camera.position.z = 5;
-// initialize before animate loop to avoid TDZ
-let warpActive = false, warpEnd = 0;
 
 // Animation
 function animate() {
