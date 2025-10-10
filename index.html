@@ -24,13 +24,13 @@
         position: fixed;
         top: 20px;
         left: 20px;
-        background-color: rgba(0, 255, 0, 0.1);
+        background-color: rgba(0, 194, 255, 0.12);
         padding: 10px;
         border-radius: 5px;
     }
     button {
-        background-color: #000;
-        color: #fff;
+        background-color: #00c2ff;
+        color: #000;
         transition: transform 120ms ease, opacity 120ms ease;
     }
     button:hover { transform: translateY(-1px); opacity: 0.9; }
@@ -79,7 +79,8 @@ const particleGeometry = new THREE.SphereGeometry(0.05, 32, 32);
 const particleMaterial = new THREE.MeshBasicMaterial({color: 0x111111});
 
 for (let i = 0; i < particleCount; i++) {
-    const particle = new THREE.Mesh(particleGeometry, particleMaterial);
+    const particle = new THREE.Mesh(particleGeometry, new THREE.MeshBasicMaterial({ color: new THREE.Color().setHSL(Math.random(), 0.9, 0.6) }));
+    particle.baseHue = Math.random();
     particle.position.set(
         Math.random() * 10 - 5,
         Math.random() * 10 - 5,
@@ -96,6 +97,7 @@ function animate() {
     requestAnimationFrame(animate);
     particles.forEach(particle => {
         if (!particle.isPaired) {
+            particle.material.color.setHSL(((particle.baseHue || 0) + performance.now()*0.0005*(particle.warpSpeed || 1)) % 1, 0.9, 0.6);
             particle.position.x += (Math.random() - 0.5) * 0.01 * (particle.warpSpeed || 1);
             particle.position.y += (Math.random() - 0.5) * 0.01 * (particle.warpSpeed || 1);
             particle.position.z += (Math.random() - 0.5) * 0.01 * (particle.warpSpeed || 1);
@@ -119,11 +121,11 @@ const message = document.getElementById('message');
 document.getElementById('observe').addEventListener('click', () => {
     message.textContent = "Particles entering warp speed!";
     warpActive = true; warpEnd = performance.now() + 5000;
-    particles.forEach(p => { p.warpSpeed = 10; p.material.color.setHex(0x000000); });
-    particlePairs.forEach(pair => { pair.warpSpeed = 10; pair.particle1.material.color.setHex(0x000000); pair.particle2.material.color.setHex(0x000000); });
+    particles.forEach(p => { p.warpSpeed = 10; p.material.color.setHSL((p.baseHue||0), 1.0, 0.7); });
+    particlePairs.forEach(pair => { pair.warpSpeed = 10; pair.particle1.material.color.setHSL((pair.particle1.baseHue||0), 1.0, 0.7); pair.particle2.material.color.setHSL((pair.particle2.baseHue||0), 1.0, 0.7); });
     setTimeout(() => {
-        particles.forEach(p => { p.warpSpeed = 1; p.material.color.setHex(0x111111); });
-        particlePairs.forEach(pair => { pair.warpSpeed = 1; pair.particle1.material.color.setHex(0x111111); pair.particle2.material.color.setHex(0x111111); });
+        particles.forEach(p => { p.warpSpeed = 1; p.material.color.setHSL((p.baseHue||0), 0.9, 0.6); });
+        particlePairs.forEach(pair => { pair.warpSpeed = 1; pair.particle1.material.color.setHSL((pair.particle1.baseHue||0), 0.9, 0.6); pair.particle2.material.color.setHSL((pair.particle2.baseHue||0), 0.9, 0.6); });
         message.textContent = "Warp speed deactivated";
     }, 5000);
 });
